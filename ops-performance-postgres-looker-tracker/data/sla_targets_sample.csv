@@ -1,0 +1,3 @@
+task_stream,daily_task_target,daily_hour_target,quality_target_pct,max_slow_case_ratio_pct
+Studio Core,850,7.0,0.95,0.05
+Catalog Stream,850,7.0,0.95,0.05
