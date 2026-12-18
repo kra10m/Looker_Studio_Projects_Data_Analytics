@@ -88,3 +88,45 @@ SELECT
 FROM joined_logs
 GROUP BY lead_name
 ORDER BY rework_lift_pct_pts DESC, slow_case_pct DESC;
+
+-- 5. Pace, Hours-Adjusted Capacity & Risk Tier (Synced with scripts/check_ops_data.py & Backlog View)
+WITH eval_summary AS (
+    SELECT
+        evaluator_id,
+        evaluator_name,
+        lead_name,
+        task_stream,
+        COUNT(DISTINCT log_date) AS active_days,
+        SUM(tasks_completed) AS total_tasks,
+        SUM(active_hours) AS total_hours,
+        (850 * COUNT(DISTINCT log_date)) - SUM(tasks_completed) AS deficit
+    FROM daily_production_logs
+    GROUP BY evaluator_id, evaluator_name, lead_name, task_stream
+)
+SELECT
+    evaluator_id,
+    evaluator_name,
+    lead_name,
+    task_stream,
+    active_days,
+    total_tasks,
+    total_hours,
+    deficit,
+    ROUND((total_tasks::NUMERIC / NULLIF(active_days, 0)) - 850, 2) AS pace_gap_vs_benchmark,
+    ROUND(
+        (total_hours - (7.0 * active_days))::NUMERIC
+        * (total_tasks::NUMERIC / NULLIF(total_hours, 0)),
+        2
+    ) AS hours_adjusted_capacity_gap,
+    CASE
+        WHEN deficit <= 0 THEN 0
+        WHEN (total_tasks::NUMERIC / NULLIF(active_days, 0)) <= 0 THEN NULL
+        ELSE ROUND(deficit::NUMERIC / (total_tasks::NUMERIC / active_days), 2)
+    END AS projected_days_to_clear_deficit,
+    CASE
+        WHEN deficit > 150 THEN 'High Risk'
+        WHEN deficit > 0 THEN 'Watch'
+        ELSE 'On Track'
+    END AS risk_tier
+FROM eval_summary
+ORDER BY deficit DESC, evaluator_id ASC;
