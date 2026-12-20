@@ -1,0 +1,42 @@
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# ngrok / local tunnel configs & logs
+ngrok.yml
+ngrok.yaml
+ngrok.log
+*.ngrok*
+
+# PostgreSQL dumps, backups & local data
+*.sql.bak
+*.dump
+*.backup
+pg_data/
+postgres_data/
+
+# Python (scripts/check_ops_data.py)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Raw / temporary exports & scratch notes
+raw_data/
+*.tmp
+*.temp
+*.log
+dashboard_replica_changes.txt
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
